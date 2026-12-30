@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rihla, agence de voyages</title>
+  <meta name="description" content="Vol, hôtel et voiture réservés ensemble. Si l'un manque, Rihla le remplace.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M9 45V24.500A16.500 16.500 0 1 1 39 24.500V45Z' fill='%231B5DB8'/%3E%3Cpath d='M2 35c8 5 12-6 21-4s14 6 23-3' fill='none' stroke='%23F2B92E' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/rihla.css">
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <a class="logo" href="#/"><span id="marque"></span><span class="nom">Rihla</span><span class="arabe" lang="ar">رحلة</span></a>
+    <nav aria-label="Navigation principale">
+      <a href="#/destinations">Destinations</a>
+      <a href="#/mes-voyages">Mes voyages</a>
+      <a href="#/regie">Régie</a>
+      <span id="compte" class="compte-entete"></span>
+      <button type="button" id="ouvrir-coulisses" aria-expanded="false" aria-controls="coulisses">Coulisses</button>
+    </nav>
+  </header>
+  <main id="contenu" tabindex="-1"></main>
+  <footer class="pied">
+    <p>Projet SOA de Houssem Sassi et Nour El Houda Jaziri, TD1-TP1, ESST Hammam Sousse. Offres, prix et paiements simulés, sans lien avec les marques citées. <a href="#/agence">Espace agence</a></p>
+  </footer>
+  <aside id="coulisses" class="coulisses" aria-label="Coulisses de la démonstration" hidden></aside>
+  <p id="annonce" class="invisible" aria-live="polite"></p>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

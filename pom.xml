@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.info</groupId>
+  <artifactId>agence-rihla</artifactId>
+  <version>1.0</version>
+  <packaging>pom</packaging>
+  <name>Rihla, agence de voyages</name>
+
+  <modules>
+    <module>commun</module>
+    <module>client-service</module>
+    <module>vol-service</module>
+    <module>hotel-service</module>
+    <module>voiture-service</module>
+    <module>voyage-service</module>
+    <module>notification-service</module>
+    <module>paiement-soap</module>
+    <module>facturation-soap</module>
+    <module>agence-web</module>
+  </modules>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.source>1.8</maven.compiler.source>
+    <maven.compiler.target>1.8</maven.compiler.target>
+    <jersey.version>1.19.4</jersey.version>
+    <hibernate.version>5.6.15.Final</hibernate.version>
+    <mysql.version>5.1.49</mysql.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency><groupId>com.info</groupId><artifactId>commun</artifactId><version>1.0</version></dependency>
+      <!-- REST : JAX-RS avec Jersey, comme au TP3 -->
+      <dependency><groupId>com.sun.jersey</groupId><artifactId>jersey-server</artifactId><version>${jersey.version}</version></dependency>
+      <dependency><groupId>com.sun.jersey</groupId><artifactId>jersey-servlet</artifactId><version>${jersey.version}</version></dependency>
+      <dependency><groupId>com.sun.jersey</groupId><artifactId>jersey-json</artifactId><version>${jersey.version}</version></dependency>
+      <dependency><groupId>com.sun.jersey</groupId><artifactId>jersey-client</artifactId><version>${jersey.version}</version></dependency>
+      <!-- Persistance : JPA avec Hibernate et MySQL -->
+      <dependency><groupId>org.hibernate</groupId><artifactId>hibernate-core</artifactId><version>${hibernate.version}</version>
+        <exclusions>
+          <!-- Le JDK 8 a déjà JAXB. Une seconde version empêche JAX-WS de lire les fautes SOAP. -->
+          <exclusion><groupId>org.glassfish.jaxb</groupId><artifactId>jaxb-runtime</artifactId></exclusion>
+          <exclusion><groupId>javax.xml.bind</groupId><artifactId>jaxb-api</artifactId></exclusion>
+        </exclusions>
+      </dependency>
+      <dependency><groupId>mysql</groupId><artifactId>mysql-connector-java</artifactId><version>${mysql.version}</version></dependency>
+      <!-- Fourni par Tomcat -->
+      <dependency><groupId>javax.servlet</groupId><artifactId>javax.servlet-api</artifactId><version>3.1.0</version><scope>provided</scope></dependency>
+      <dependency><groupId>javax.annotation</groupId><artifactId>javax.annotation-api</artifactId><version>1.3.2</version><scope>provided</scope></dependency>
+      <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope></dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <finalName>${project.artifactId}</finalName>
+    <pluginManagement>
+      <plugins>
+        <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.11.0</version></plugin>
+        <plugin><artifactId>maven-resources-plugin</artifactId><version>3.3.1</version></plugin>
+        <plugin><artifactId>maven-surefire-plugin</artifactId><version>3.1.2</version></plugin>
+        <plugin><artifactId>maven-jar-plugin</artifactId><version>3.3.0</version></plugin>
+        <plugin><artifactId>maven-war-plugin</artifactId><version>3.4.0</version></plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+</project>

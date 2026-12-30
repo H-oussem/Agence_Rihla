@@ -1,0 +1,15 @@
+# Fichiers produits par Maven
+target/
+
+# Tomcat : seule la configuration est gardée
+tomcat/*
+!tomcat/conf/
+tomcat/conf/Catalina/
+
+# Fichiers des éditeurs
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+*.log
