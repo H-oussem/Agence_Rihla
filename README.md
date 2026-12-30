@@ -8,6 +8,12 @@ Projet SOA de **Houssem Sassi** et **Nour El Houda Jaziri**, TD1-TP1, 3ème ann�
 
 Sur la plupart des sites, un hôtel complet au moment de payer fait échouer tout le voyage. Rihla cherche un équivalent dans la limite fixée par le client. Et si l'hôtel ferme **après** le paiement, le voyage se répare seul, aux frais de l'agence.
 
+## La démonstration en vidéo
+
+[![Regarder la démonstration, 1 min 36](docs/images/video.png)](https://github.com/H-oussem/Agence_Rihla/blob/main/docs/Rihla_demo.mp4)
+
+Un clic sur l'image ouvre la vidéo (1 min 36, avec musique). Si elle ne se lance pas, [la télécharger](https://github.com/H-oussem/Agence_Rihla/raw/main/docs/Rihla_demo.mp4) (33 Mo).
+
 [Visite](#visite-en-images) · [Architecture](#architecture) · [Réservation](#la-réservation-et-ses-échecs) · [Démarrer](#démarrer) · [Démonstration](#la-démonstration-en-sept-étapes) · [API](#lapi) · [Tests](#tests) · [Équipe](#équipe) · [Rapport](rapport/Rapport_Rihla.docx)
 
 | Ce que demande le projet | Où le trouver |
