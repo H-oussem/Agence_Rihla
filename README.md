@@ -10,9 +10,9 @@ Sur la plupart des sites, un hôtel complet au moment de payer fait échouer tou
 
 ## La démonstration en vidéo
 
-[![Regarder la démonstration, 1 min 36](docs/images/video.png)](https://github.com/H-oussem/Agence_Rihla/blob/main/docs/Rihla_demo.mp4)
+[![Regarder la démonstration, 1 min 36](docs/images/video.png)](https://github.com/H-oussem/Agence_Rihla/raw/main/docs/Rihla_demo.mp4)
 
-Un clic sur l'image ouvre la vidéo (1 min 36, avec musique). On peut aussi [la télécharger en Full HD](https://github.com/H-oussem/Agence_Rihla/raw/main/docs/Rihla_demo_HD.mp4) (33 Mo).
+Un clic sur l'image télécharge la vidéo (1 min 36, avec musique, 8 Mo). Elle existe aussi [en Full HD](https://github.com/H-oussem/Agence_Rihla/raw/main/docs/Rihla_demo_HD.mp4) (33 Mo).
 
 [Visite](#visite-en-images) · [Architecture](#architecture) · [Réservation](#la-réservation-et-ses-échecs) · [Démarrer](#démarrer) · [Démonstration](#la-démonstration-en-sept-étapes) · [API](#lapi) · [Tests](#tests) · [Équipe](#équipe) · [Rapport](rapport/Rapport_Rihla.docx)
 
