@@ -1,52 +1,71 @@
 # Rihla, agence de voyages en ligne
 
-Projet SOA de **Houssem Sassi** et **Nour El Houda Jaziri**, TD1-TP1, 3ème année LI, ESST Hammam Sousse.
+**Un vol, un hôtel et une voiture réservés ensemble. Si l'un des trois manque, Rihla le remplace et garde les deux autres.**
 
-Un voyage réunit un vol, un hôtel et une voiture. Si l'un des trois n'est plus disponible, l'agence le remplace par un équivalent et garde les deux autres. Si un hôtel ferme après le paiement, le voyage se répare seul. Quand rien ne le remplace, un agent reprend le dossier.
+Projet SOA de **Houssem Sassi** et **Nour El Houda Jaziri**, TD1-TP1, 3ème année LI, ESST Hammam Sousse, 2026-2027.
 
-## Ce qu'il faut
+![Le curseur ouvre la porte de Rome, un clic la fait franchir et la page de la ville apparaît](docs/images/porte.gif)
 
-- JDK **1.8** (JAX-WS a été retiré des JDK 11 et suivants)
-- Tomcat **8** sur le port 8080
-- MySQL ou MariaDB (XAMPP, WAMP) sur le port 3306
-- Maven, ou Eclipse qui le contient déjà
+Sur la plupart des sites, un hôtel complet au moment de payer fait échouer tout le voyage. Rihla cherche un équivalent dans la limite fixée par le client. Et si l'hôtel ferme **après** le paiement, le voyage se répare seul, aux frais de l'agence.
 
-Les ports 8888 et 8889 doivent être libres pour les deux services SOAP. Les bases et les tables se créent seules au premier démarrage.
+[Visite](#visite-en-images) · [Architecture](#architecture) · [Réservation](#la-réservation-et-ses-échecs) · [Démarrer](#démarrer) · [Démonstration](#la-démonstration-en-sept-étapes) · [API](#lapi) · [Tests](#tests) · [Équipe](#équipe) · [Rapport](rapport/Rapport_Rihla.docx)
 
-## Démarrer sous Windows
+| Ce que demande le projet | Où le trouver |
+|---|---|
+| Couches model / service / resource | Chaque service REST, avec sa classe `RestRouter` |
+| JPA/Hibernate et `persistence.xml` | Les huit services, chacun avec sa propre base |
+| GET, POST, PUT, DELETE en JSON | [L'API](#lapi) |
+| SOAP hérité et ses fautes | `paiement-soap` et `facturation-soap` |
+| Saga et compensation | [La réservation et ses échecs](#la-réservation-et-ses-échecs) |
+| Collection Postman | [`postman/`](postman), 81 requêtes et 138 vérifications |
 
-1. Démarrer MySQL.
-2. Définir `JAVA_HOME` (JDK 1.8) et `CATALINA_HOME`. Sans `CATALINA_HOME`, le script prend `C:\xampp\tomcat`.
-3. Double-cliquer sur `demarrer.bat` et taper le mot de passe MySQL de `root` (vide s'il n'y en a pas).
-4. Ouvrir http://localhost:8080/agence-web/
+## Visite en images
 
-## Le jour de la démonstration, sur cet ordinateur
+### Choisir
 
-1. Libérer le port 8080, pris par Oracle. Dans un PowerShell administrateur : `Stop-Service OracleXETNSListener`.
-2. Double-cliquer sur `demarrer.bat` et taper le mot de passe MySQL de `root`. Il n'est pas enregistré.
-3. Attendre : le script ouvre l'interface quand les huit services répondent.
-4. À la fin, lancer `arreter.bat`, puis `Start-Service OracleXETNSListener` pour remettre Oracle.
+Les portes s'ouvrent devant le curseur. Chacune affiche le prix du moment pour les dates choisies.
 
-`demarrer.bat rapide` (dans un terminal) démarre sans recompiler. Après une modification du code, utiliser `demarrer.bat` seul.
+![Page d'accueil : dates, six portes avec leur prix](docs/images/accueil.png)
 
-Tomcat vient de XAMPP, mais ses réglages, ses journaux et les applications sont dans le dossier `tomcat` du projet. Le manager de Tomcat n'y est pas : pour montrer un service en panne, utiliser la page **Régie**, ou fermer la fenêtre « Facturation SOAP » ou « Banque SOAP ».
+Le tableau des départs lit les vrais vols de `vol-service`. Si `hotel-service` tombe, il continue de fonctionner.
 
-## Démarrer avec Eclipse
+![Tableau des départs à clapets](docs/images/departs.png)
 
-1. File, Import, **Existing Maven Projects**, choisir ce dossier, tout cocher.
-2. Window, Preferences, Java, Installed JREs : choisir un **JDK 1.8**.
-3. Clic droit sur `agence-rihla`, Run As, **Maven install**. La première fois, Maven télécharge les bibliothèques.
-4. Dans `paiement-soap`, puis dans `facturation-soap`, clic droit sur `SOAPPublisher`, Run As, **Java Application**. Laisser les deux consoles ouvertes.
-5. Copier les sept fichiers `target/*.war` dans le dossier `webapps` de Tomcat et démarrer Tomcat. `demarrer.bat` fait ces étapes 4 et 5.
+| Une ville | Un budget |
+|---|---|
+| ![Page de Barcelone](docs/images/ville.png) | ![Les portes que le budget peut ouvrir](docs/images/budget.png) |
+| Repères, heure locale et prix du séjour | Seules les villes possibles s'ouvrent |
 
-## Comptes de démonstration
+### Voyager, même quand un hôtel est complet
 
-| Compte | Mot de passe | Rôle |
-|---|---|---|
-| amira@exemple.tn | amira2026 | CLIENT : réserve et voit ses propres voyages |
-| agent@exemple.tn | agent2026 | AGENT : gère les offres et les voyages en difficulté |
+Mercure Taksim n'avait plus de chambre. Hilton Garden Inn l'a remplacé, le vol et la voiture n'ont pas bougé, et le client paie 68 DT de moins.
 
-## Les services
+![Le fil du voyage avec l'hôtel remplacé](docs/images/voyage-repare.png)
+
+| Le client garde le dernier mot | Son carnet de voyage |
+|---|---|
+| ![Trois hôtels équivalents au choix](docs/images/choix.png) | ![Cartes d'embarquement et bons](docs/images/carnet.png) |
+| Un autre équivalent ? L'agence règle la différence | Billets, bons, agenda `.ics` et valise à cocher |
+
+### Voir la SOA travailler
+
+La **Régie** montre le voyage comme une étoffe sur un métier à tisser : un fil par service, un rang par étape. C'est un diagramme de séquence qui se dessine pendant la réservation.
+
+![La régie : huit fils, un par service](docs/images/regie.png)
+
+| Coulisses | Espace agence |
+|---|---|
+| ![Panneau Coulisses à côté du voyage](docs/images/coulisses.png) | ![Dossiers à traiter par un agent](docs/images/espace-agence.png) |
+| Provoquer une panne et lire les requêtes HTTP | Reprendre à la main ce qui n'a pas pu être réparé |
+
+## Architecture
+
+![agence-web appelle voyage-service, qui orchestre les services REST et SOAP ; chaque service a sa base](docs/images/architecture.png)
+
+- **Six services REST**, sur Tomcat, et **deux services SOAP** qui jouent les systèmes existants de la banque et de la comptabilité.
+- **Une base par service.** Aucun service ne lit la base d'un autre.
+- **`voyage-service` orchestre.** Les autres ne s'appellent pas entre eux.
+- **Les événements** préviennent les abonnés sans faire attendre le client.
 
 | Service | Type | Adresse | Base |
 |---|---|---|---|
@@ -62,7 +81,116 @@ Tomcat vient de XAMPP, mais ses réglages, ses journaux et les applications sont
 
 `commun` n'est pas un service : c'est une petite bibliothèque technique (configuration, JPA, erreurs JSON, jetons JWT). Elle ne contient aucune règle métier.
 
-## Se connecter
+## La réservation et ses échecs
+
+Réserver les trois offres, payer, confirmer, facturer. À chaque étape, `voyage-service` sait revenir en arrière.
+
+![Séquence : l'hôtel complet est remplacé, puis le voyage est payé et confirmé](docs/images/sequence-remplacement.png)
+
+| Ce qui arrive | Ce que fait Rihla | Réponse |
+|---|---|---|
+| Une offre est complète | La remplace par l'équivalent le plus proche | 201 |
+| Aucun équivalent | Libère ce qui était réservé | 409 |
+| Carte refusée ou solde trop faible | Libère les trois réservations | 409 |
+| Panne de la banque | Libère les trois réservations | 500 |
+| La banque débite mais ne répond pas | Demande le remboursement | 503 |
+| La facturation ne répond pas | Réessaie, garde le voyage, prévient un agent | 201 |
+| Une offre ferme après le paiement | Répare le voyage, l'agence paie la différence | événement |
+| Réparation impossible | Passe le dossier à un agent et prévient le client | `A_TRAITER` |
+
+<details>
+<summary>Séquence : la banque refuse, tout est défait</summary>
+
+![Séquence du refus de paiement et de la compensation](docs/images/sequence-refus.png)
+
+</details>
+
+<details>
+<summary>Séquence : l'hôtel ferme après le paiement</summary>
+
+![Séquence de la réparation après paiement](docs/images/sequence-fermeture.png)
+
+</details>
+
+## Démarrer
+
+Il faut :
+
+- JDK **1.8** (JAX-WS a été retiré des JDK 11 et suivants) ;
+- Tomcat **8** ;
+- MySQL ou MariaDB (XAMPP, WAMP) sur le port 3306 ;
+- Maven, ou Eclipse qui le contient déjà ;
+- les ports **8080**, **8888** et **8889** libres.
+
+Les bases et les tables se créent seules au premier démarrage.
+
+### Sous Windows
+
+1. Démarrer MySQL.
+2. Définir `JAVA_HOME` (JDK 1.8) et `CATALINA_HOME`. Sans `CATALINA_HOME`, le script prend `C:\xampp\tomcat`.
+3. Double-cliquer sur `demarrer.bat` et taper le mot de passe MySQL de `root` (vide s'il n'y en a pas). Il n'est pas enregistré.
+4. Le script ouvre http://localhost:8080/agence-web/ quand les huit services répondent.
+
+`arreter.bat` arrête tout. `demarrer.bat rapide`, dans un terminal, démarre sans recompiler.
+
+Tomcat vient de XAMPP, mais ses réglages, ses journaux et les applications restent dans le dossier `tomcat` du projet.
+
+<details>
+<summary>Avec Eclipse</summary>
+
+1. File, Import, **Existing Maven Projects**, choisir ce dossier, tout cocher.
+2. Window, Preferences, Java, Installed JREs : choisir un **JDK 1.8**.
+3. Clic droit sur `agence-rihla`, Run As, **Maven install**. La première fois, Maven télécharge les bibliothèques.
+4. Dans `paiement-soap`, puis dans `facturation-soap`, clic droit sur `SOAPPublisher`, Run As, **Java Application**. Laisser les deux consoles ouvertes.
+5. Copier les sept fichiers `target/*.war` dans le dossier `webapps` de Tomcat et démarrer Tomcat. `demarrer.bat` fait ces étapes 4 et 5.
+
+</details>
+
+### Comptes et cartes de démonstration
+
+| Compte | Mot de passe | Rôle |
+|---|---|---|
+| amira@exemple.tn | amira2026 | CLIENT : réserve et voit ses propres voyages |
+| agent@exemple.tn | agent2026 | AGENT : gère les offres et les voyages en difficulté |
+
+| Carte de démonstration | Réponse de la banque |
+|---|---|
+| 4000000000000001 | acceptée, solde remis à 500 000 DT à chaque démarrage de la banque |
+| 4000000000000002 | faute SOAP `FondsInsuffisantFault`, donc 409 et tout est libéré |
+| 4000000000000500 | panne technique, donc 500 et tout est libéré |
+
+## La démonstration en sept étapes
+
+1. Pousser une porte, puis « Choisir moi-même » : un vol, un hôtel et une voiture.
+2. Ouvrir **Coulisses**, entrer comme agent de démonstration et cliquer sur « Vendre les chambres restantes ».
+3. Continuer, entrer comme Amira et payer : un autre hôtel remplace celui qui est complet.
+4. Toujours dans Coulisses, « Fermer cet hôtel » : le voyage déjà payé se répare sous vos yeux.
+5. Sous le fil, garder ce remplacement ou en préférer un autre.
+6. Ouvrir **Régie**, « Lancer un voyage », puis « Couper le fil » de la Banque et recommencer : tout est libéré, rien n'est débité.
+7. « Tout remettre en état » renoue les fils et rouvre les offres.
+
+Couper un fil n'arrête pas le service : `voyage-service` refuse de l'appeler, comme s'il ne répondait plus. Un redémarrage rétablit tout.
+
+<details>
+<summary>Toutes les pages</summary>
+
+| Page | Ce qu'elle montre |
+|---|---|
+| **Destinations** | Un budget total ouvre les portes des villes possibles et propose le voyage le plus confortable pour cette somme |
+| Page d'une ville | Repères, heure locale, prix de départ et hôtels libres aux dates choisies |
+| **Carnet de voyage** (depuis un voyage prêt) | Cartes d'embarquement, bons d'hôtel et de voiture, impression, fichier d'agenda `.ics`, valise à cocher |
+| **Messages** (menu du client) | Les e-mails simulés de `notification-service`, avec les nouveaux en évidence |
+| **Profil et passeport** | Nom, téléphone et mot de passe à modifier (PUT), un tampon par ville visitée |
+| Espace agence, **Chiffres** | Ventes par destination, voyages sauvés, montants remboursés, échecs par service, export CSV |
+| Espace agence, **Catalogue** | Ajouter (POST), modifier ou fermer (PUT) et supprimer (DELETE) un vol, un hôtel ou une voiture |
+
+Ces pages n'ajoutent aucun service : elles appellent les API existantes. Une offre réservée ne se supprime pas (409), il faut la fermer, et les voyages concernés se réparent.
+
+</details>
+
+## L'API
+
+### Se connecter
 
 `POST /api/sessions` renvoie un jeton JWT valable deux heures. Il se met ensuite dans l'en-tête `Authorization`.
 
@@ -84,7 +212,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
 
 Le secret qui signe les jetons se change avec la variable d'environnement `JWT_SECRET`, la même pour tous les services.
 
-## Les opérations REST
+### Les opérations
 
 `vols`, `hotels` et `voitures` ont les mêmes URI. Exemple avec les hôtels :
 
@@ -121,7 +249,7 @@ Toutes les erreurs ont la même forme :
 { "code": "HOTEL_COMPLET", "message": "Il ne reste pas assez de chambres à Mercure Taksim pour ces dates." }
 ```
 
-## Exemple : réserver un voyage
+### Réserver un voyage
 
 ```
 POST http://localhost:8080/voyage-service/api/voyages
@@ -142,55 +270,21 @@ Authorization: Bearer (jeton d'Amira)
 
 `supplementMax` est ce que le client accepte de payer en plus si une offre doit être remplacée.
 
-| Carte de démonstration | Réponse de la banque |
-|---|---|
-| 4000000000000001 | acceptée, solde remis à 500 000 DT à chaque démarrage de la banque |
-| 4000000000000002 | faute SOAP `FondsInsuffisantFault`, donc 409 et tout est libéré |
-| 4000000000000500 | panne technique, donc 500 et tout est libéré |
-
 ## Tests
 
-- **Postman** : importer `postman/Rihla.postman_collection.json`, puis Run collection. 81 requêtes, 138 vérifications, dans l'ordre. Les jetons se remplissent seuls.
+- **Postman** : importer [`postman/Rihla.postman_collection.json`](postman/Rihla.postman_collection.json), puis Run collection. 81 requêtes, 138 vérifications, dans l'ordre. Les jetons se remplissent seuls.
 - **JUnit** : `ChoixRemplacementTest` vérifie la règle de remplacement, `JetonTest` la signature des jetons. Ils sont lancés par `mvn package`.
 
-## Démonstration rapide
+## Équipe
 
-1. Pousser une porte pour entrer dans une ville, puis « Choisir moi-même » : un vol, un hôtel et une voiture. Les offres se trient et se filtrent.
-2. Ouvrir **Coulisses**, entrer comme agent de démonstration et cliquer sur « Vendre les chambres restantes ».
-3. Continuer, entrer comme Amira et payer : un autre hôtel remplace celui qui est complet.
-4. Toujours dans Coulisses, « Fermer cet hôtel » : le voyage déjà payé se répare sous vos yeux.
-5. Sous le fil, le client peut garder ce remplacement ou en préférer un autre. L'agence paie la différence.
-6. **Espace agence** (en bas de page) : les voyages que le système n'a pas pu réparer seul.
-7. « Rouvrir toutes les offres fermées » remet tout en place.
-
-### Les autres pages
-
-| Page | Ce qu'elle montre |
+| Membre | Services et tâches |
 |---|---|
-| **Destinations** | Un budget total ouvre les portes des villes possibles et propose le voyage le plus confortable pour cette somme |
-| Page d'une ville | Repères, heure locale, prix de départ et hôtels libres aux dates choisies |
-| **Carnet de voyage** (depuis un voyage prêt) | Cartes d'embarquement, bons d'hôtel et de voiture, impression, fichier d'agenda `.ics`, valise à cocher |
-| **Messages** (menu du client) | Les e-mails simulés de `notification-service`, avec les nouveaux en évidence |
-| **Profil et passeport** | Nom, téléphone et mot de passe à modifier (PUT), un tampon par ville visitée |
-| Espace agence, **Chiffres** | Ventes par destination, voyages sauvés, montants remboursés, échecs par service, export CSV |
-| Espace agence, **Catalogue** | Ajouter (POST), modifier ou fermer (PUT) et supprimer (DELETE) un vol, un hôtel ou une voiture |
-
-Ces pages n'ajoutent aucun service : elles appellent les API existantes. Une offre réservée ne se supprime pas (409), il faut la fermer, et les voyages concernés se réparent.
-
-### La régie
-
-La page **Régie** montre le voyage comme une étoffe sur un métier à tisser : un fil par service, un rang par étape du journal. C'est un diagramme de séquence qui se dessine pendant la réservation (les étapes sont réelles, leur affichage est ralenti).
-
-1. Ouvrir **Régie**, entrer comme agent, choisir une ville, « Lancer un voyage ».
-2. « Fermer » l'hôtel : le rang casse, puis un autre hôtel est noué.
-3. « Couper le fil » de la Banque et relancer un voyage : tout est libéré, rien n'est débité.
-4. « Couper le fil » des Factures : le voyage est confirmé, un agent fera la facture plus tard.
-5. « Tout remettre en état » renoue les fils et rouvre les offres.
-
-Couper un fil n'arrête pas le service : `voyage-service` refuse de l'appeler et se comporte comme s'il ne répondait plus. Un redémarrage rétablit tout.
+| Houssem Sassi | voyage-service (saga, remplacement, réparation, choix du client), paiement-soap, facturation-soap, la régie et l'espace agence (dossiers, chiffres, catalogue), tests Postman des voyages et des services SOAP |
+| Nour El Houda Jaziri | client-service (comptes et JWT), vol-service, hotel-service, voiture-service, notification-service, l'interface du client (villes, budget, réservation, carnet, messages, profil), tests Postman de ces services, README |
 
 ## En cas de problème
 
+- **Port 8080 déjà pris par Oracle** : dans un PowerShell administrateur, `Stop-Service OracleXETNSListener`, puis `Start-Service OracleXETNSListener` après la démonstration.
 - **Access denied for user 'root'** : définir `DB_PASSWORD` avant de lancer Tomcat et les deux services SOAP. `demarrer.bat` le demande.
 - **Aucune offre ne s'affiche** : MySQL a démarré après Tomcat, donc les données de départ n'ont pas été insérées. Relancer Tomcat.
 - **Un service SOAP est « arrêté » dans Coulisses** : le relancer une fois MySQL démarré.
